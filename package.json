@@ -1,0 +1,13 @@
+{
+  "name": "3x",
+  "private": true,
+  "scripts": {
+    "test": "bun test",
+    "check": "bash tools/checks.sh"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
+    "happy-dom": "^21.0.4",
+    "html-validate": "^11.27.0"
+  }
+}
