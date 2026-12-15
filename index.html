@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3X explained: Explore, Expand, Extract</title>
+<meta name="description" content="A plain-language explainer of Kent Beck's 3X: Explore, Expand, Extract — the three phases of a product's life, and why each needs different habits.">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --text: #1d1c1a;
+    --muted: #5f5c55;
+    --line: #e4e0d8;
+    --explore: #2f7d6d;
+    --expand: #c0692b;
+    --extract: #3d5a99;
+    --explore-soft: #e3f1ed;
+    --expand-soft: #f8e9dd;
+    --extract-soft: #e3e9f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161614;
+      --surface: #1f1f1c;
+      --text: #ecebe6;
+      --muted: #a9a59c;
+      --line: #34332f;
+      --explore: #5cc0aa;
+      --expand: #ec9a5c;
+      --extract: #8aa6e6;
+      --explore-soft: #1d2f2a;
+      --expand-soft: #33251b;
+      --extract-soft: #1f2638;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 64px 0 24px; }
+  .eyebrow { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  h1 { font-size: clamp(34px, 7vw, 56px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
+  h1 .e1 { color: var(--explore); } h1 .e2 { color: var(--expand); } h1 .e3 { color: var(--extract); }
+  .lede { font-size: 20px; color: var(--muted); margin: 0; max-width: 640px; }
+  h2 { font-size: 26px; line-height: 1.25; margin: 56px 0 12px; letter-spacing: -0.01em; }
+  p { margin: 0 0 16px; }
+  figure { margin: 32px 0 8px; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .phases { display: grid; gap: 16px; grid-template-columns: 1fr; margin-top: 24px; }
+  @media (min-width: 760px) { .phases { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--c);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 22px; color: var(--c); }
+  main > h3 { font-size: 20px; margin-bottom: 8px; }
+  .card .q { margin: 0 0 12px; font-style: italic; color: var(--muted); }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin-bottom: 6px; }
+  .explore { --c: var(--explore); } .expand { --c: var(--expand); } .extract { --c: var(--extract); }
+  .table-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  thead th { font-size: 14px; }
+  thead th.explore { color: var(--explore); } thead th.expand { color: var(--expand); } thead th.extract { color: var(--extract); }
+  tbody th { color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--text);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 24px 0;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+  .mistakes { display: grid; gap: 12px; margin-top: 16px; }
+  .mistake { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .mistake strong { display: block; margin-bottom: 4px; }
+  ol.checks { padding-left: 22px; } ol.checks li { margin-bottom: 8px; }
+  footer { margin: 72px 0 0; padding: 24px 0 48px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  a { color: inherit; text-underline-offset: 3px; }
+  .svg-text { fill: var(--muted); font: 13px ui-sans-serif, system-ui, sans-serif; }
+  .svg-label { font: 600 15px ui-sans-serif, system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">An unofficial explainer of Kent Beck's 3X</p>
+  <h1><span class="e1">Explore.</span> <span class="e2">Expand.</span> <span class="e3">Extract.</span></h1>
+  <p class="lede">Every product moves through three phases. Each one rewards different habits, and the habits that win in one phase can sink you in another.</p>
+</header>
+
+<main>
+
+<figure aria-labelledby="curve-cap">
+  <svg viewBox="0 0 800 340" role="img" aria-label="An S-shaped curve of value over time, split into three phases: Explore (flat start), Expand (steep rise), Extract (flattening top).">
+    <rect x="60" y="20" width="230" height="270" fill="var(--explore-soft)"/>
+    <rect x="290" y="20" width="230" height="270" fill="var(--expand-soft)"/>
+    <rect x="520" y="20" width="250" height="270" fill="var(--extract-soft)"/>
+    <line x1="60" y1="290" x2="770" y2="290" stroke="var(--muted)" stroke-width="1.5"/>
+    <line x1="60" y1="290" x2="60" y2="20" stroke="var(--muted)" stroke-width="1.5"/>
+    <!-- small failed experiments in Explore -->
+    <path d="M90 285 q12 -14 24 0" fill="none" stroke="var(--explore)" stroke-width="2" opacity=".55"/>
+    <path d="M135 285 q10 -20 22 0" fill="none" stroke="var(--explore)" stroke-width="2" opacity=".55"/>
+    <path d="M180 285 q10 -10 20 0" fill="none" stroke="var(--explore)" stroke-width="2" opacity=".55"/>
+    <!-- the S-curve -->
+    <path d="M60 282 C 180 280, 240 276, 290 250 S 430 90, 520 62 S 700 44, 770 42" fill="none" stroke="var(--text)" stroke-width="3"/>
+    <text x="175" y="50" text-anchor="middle" class="svg-label" fill="var(--explore)">Explore</text>
+    <text x="175" y="70" text-anchor="middle" class="svg-text">many small bets</text>
+    <text x="405" y="50" text-anchor="middle" class="svg-label" fill="var(--expand)">Expand</text>
+    <text x="405" y="70" text-anchor="middle" class="svg-text">one bet takes off</text>
+    <text x="645" y="100" text-anchor="middle" class="svg-label" fill="var(--extract)">Extract</text>
+    <text x="645" y="120" text-anchor="middle" class="svg-text">growth slows, profit grows</text>
+    <text x="415" y="320" text-anchor="middle" class="svg-text">time →</text>
+    <text x="30" y="155" text-anchor="middle" class="svg-text" transform="rotate(-90 30 155)">value / usage →</text>
+  </svg>
+  <figcaption id="curve-cap">Products tend to follow an S-curve. 3X names the three stretches of that curve.</figcaption>
+</figure>
+
+<h2>The idea in one minute</h2>
+<p>Kent Beck, the creator of Extreme Programming and Test-Driven Development, noticed something while working at Facebook. Teams argued about the "right" way to build software — move fast or be careful, experiment or optimize — and both sides were right. They were just talking about <em>different phases</em> of a product.</p>
+<p>3X says a product goes through three phases. The right practices, people and metrics depend on which phase you're in.</p>
+
+<div class="phases">
+  <section class="card explore">
+    <h3>Explore</h3>
+    <p class="q">"Is there anything here at all?"</p>
+    <ul>
+      <li>Lots of cheap, fast experiments</li>
+      <li>Most of them fail — that's expected</li>
+      <li>Payoff is unknown and can't be planned</li>
+      <li>Goal: find the one thing people really want</li>
+    </ul>
+  </section>
+  <section class="card expand">
+    <h3>Expand</h3>
+    <p class="q">"It's working — can we keep up?"</p>
+    <ul>
+      <li>Something took off and growth is fast</li>
+      <li>Things break: servers, processes, support</li>
+      <li>Goal: remove the next bottleneck before it stops growth</li>
+      <li>Speed of fixing beats elegance</li>
+    </ul>
+  </section>
+  <section class="card extract">
+    <h3>Extract</h3>
+    <p class="q">"How do we make this run well for years?"</p>
+    <ul>
+      <li>Growth flattens; the product is established</li>
+      <li>Small improvements add up at scale</li>
+      <li>Goal: efficiency, reliability, profit</li>
+      <li>Careful process and predictability pay off</li>
+    </ul>
+  </section>
+</div>
+
+<h2>Side by side</h2>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th></th><th class="explore">Explore</th><th class="expand">Expand</th><th class="extract">Extract</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>Main risk</th><td>Building something nobody wants</td><td>Collapsing under your own success</td><td>Wasting money or breaking what works</td></tr>
+      <tr><th>How to bet</th><td>Many small bets</td><td>Go all-in on the one that works</td><td>Steady, measured investments</td></tr>
+      <tr><th>Planning</th><td>Hardly possible — learn by trying</td><td>Short-term, bottleneck by bottleneck</td><td>Long-term planning works</td></tr>
+      <tr><th>Code quality</th><td>Throwaway is fine</td><td>Good enough to scale</td><td>Clean, tested, maintainable</td></tr>
+      <tr><th>Measure</th><td>Learning and surprises</td><td>Growth and uptime</td><td>Cost, revenue, efficiency</td></tr>
+      <tr><th>Fits people who…</th><td>Love trying things and accept failure</td><td>Thrive in firefighting</td><td>Enjoy optimizing and polishing</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout">
+  <p><strong>The key insight:</strong> there's no single best way to build software. Ask "which phase are we in?" before arguing about process.</p>
+</div>
+
+<h2>Common mistakes</h2>
+<div class="mistakes">
+  <div class="mistake"><strong>Extract habits in Explore</strong>Heavy planning, reviews and ROI estimates for an idea nobody has tested. The experiment dies before it can teach you anything.</div>
+  <div class="mistake"><strong>Explore habits in Extract</strong>Treating a mature, money-making product like a playground. Random changes break things that customers depend on.</div>
+  <div class="mistake"><strong>Missing the Expand moment</strong>Something takes off, but the team keeps polishing or keeps experimenting instead of scaling. The window closes.</div>
+  <div class="mistake"><strong>One rulebook for the whole company</strong>A single process for every team forces some of them into the wrong phase's habits.</div>
+</div>
+
+<h2>Which phase are you in?</h2>
+<ol class="checks">
+  <li><strong>Are you still unsure people want it?</strong> You're in <span style="color:var(--explore)">Explore</span>. Make experiments smaller and faster.</li>
+  <li><strong>Is demand growing faster than you can handle?</strong> You're in <span style="color:var(--expand)">Expand</span>. Find the next bottleneck and fix it.</li>
+  <li><strong>Is growth steady and the focus on cost and reliability?</strong> You're in <span style="color:var(--extract)">Extract</span>. Optimize, measure, refine.</li>
+</ol>
+<p>Different parts of one company — even one product — can be in different phases at the same time. That's normal.</p>
+
+<h2 id="experiment-size">How big should your experiments be?</h2>
+<p>In <span style="color:var(--explore)">Explore</span>, the goal isn't proof. It's a clear signal, quickly and cheaply. Keep each experiment small enough that failing is no big deal, because most of them will fail.</p>
+
+<div class="phases">
+  <section class="card explore">
+    <h3>Small in cost</h3>
+    <ul>
+      <li>Hours or days of work, not months</li>
+      <li>Easy to throw away</li>
+      <li>If it fails, you shrug and try the next one</li>
+    </ul>
+  </section>
+  <section class="card explore">
+    <h3>Short in time</h3>
+    <ul>
+      <li>Set a time box, e.g. 2 weeks</li>
+      <li>Decide up front what "success" means</li>
+      <li>When time is up: continue, change, or stop</li>
+    </ul>
+  </section>
+  <section class="card explore">
+    <h3>Few people needed</h3>
+    <ul>
+      <li>5 people find most confusing parts</li>
+      <li>About 30 votes give a clear yes or no</li>
+      <li>Thousands are only needed in Extract</li>
+    </ul>
+  </section>
+</div>
+
+<h3 style="margin-top:32px">How many people?</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Kind of test</th><th>How many</th><th>What you learn</th></tr></thead>
+    <tbody>
+      <tr><th>Talk to or watch people</th><td>5</td><td>Most of the confusing parts. Ask: "Explain it back to me in your own words."</td></tr>
+      <tr><th>Simple 👍 / 👎 vote</th><td>~30 votes</td><td>A clear yes or no, plus a rough idea of how much people like it (±15 points)</td></tr>
+      <tr><th>One precise number</th><td>~100 votes</td><td>The real share within about ±10 points</td></tr>
+      <tr><th>Comparing two versions (A/B)</th><td>300 to thousands per version</td><td>Which version wins. The smaller the difference, the more people you need.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 style="margin-top:32px">Better than a coin flip?</h3>
+<p>A quick rule of thumb for 95% confidence: with <strong>n</strong> votes, the winning side needs about <strong>n/2 + √n</strong> votes.</p>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Total votes</th><th>Winner needs</th><th>That is</th></tr></thead>
+    <tbody>
+      <tr><td>10</td><td>9</td><td>90%</td></tr>
+      <tr><td>20</td><td>15</td><td>75%</td></tr>
+      <tr><td>50</td><td>33</td><td>66%</td></tr>
+      <tr><td>100</td><td>60</td><td>60%</td></tr>
+    </tbody>
+  </table>
+</div>
+<p style="margin-top:16px">So 7 out of 10 still looks a lot like a coin flip, while 60 out of 100 doesn't.</p>
+
+<h3 style="margin-top:32px">A simple decision plan</h3>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>After</th><th class="explore">Go</th><th>Continue</th><th>Stop or change</th></tr></thead>
+    <tbody>
+      <tr><th>10 votes</th><td>9–10 👍</td><td>4–8 👍</td><td>0–3 👍</td></tr>
+      <tr><th>30 votes</th><td>20+ 👍</td><td>13–19 👍</td><td>12 or fewer 👍</td></tr>
+      <tr><th>50 votes</th><td>31+ 👍</td><td>22–30 👍 (close to a coin flip)</td><td>21 or fewer 👍</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="callout">
+  <p><strong>Three rules that keep it honest:</strong> write your rule down before you start, only check at the checkpoints (not after every vote), and set a maximum. If it's still unclear after 50 votes, people don't feel strongly either way, and that's a result too.</p>
+  <p>Also watch <em>who</em> votes: 9 out of 10 from friends means "my network likes it", not "everyone likes it".</p>
+</div>
+<p>A clear signal from a small experiment is your cue to move toward <span style="color:var(--expand)">Expand</span>. Careful statistics with large samples belong in <span style="color:var(--extract)">Extract</span>.</p>
+
+</main>
+
+<footer>
+  <p>3X (Explore / Expand / Extract) is Kent Beck's idea. This is an independent, unofficial summary — not affiliated with or endorsed by him. For the original, see his talks on 3X and his writing at <a href="https://tidyfirst.substack.com">Tidy First?</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>
