@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated checks C1-C10 and C12-C16 for the 3x page (stdlib only).
+"""Automated checks C1-C9 and C12-C16 for the 3x page (stdlib only).
 
 Run via tools/checks.sh from anywhere. Prints one line per check:
   C<n> PASS|FAIL <detail>
@@ -19,8 +19,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 os.chdir(ROOT)
 
 PAGE = "index.html"
-MP4 = "assets/3x-in-30s.mp4"
-VTT = "assets/3x-in-30s.en.vtt"
+MP4 = "assets/3x-explained.mp4"
+VTT = "assets/3x-explained.en.vtt"
 PREFIX = "https://alfredwesterveld.github.io/3x/"
 INF = float("inf")
 
@@ -118,8 +118,15 @@ def c3():
         v = vo.get(f)
         if not isinstance(v, str) or not v.strip():
             problems.append(f"VideoObject.{f} missing/empty")
-    if vo.get("duration") != "PT30S":
-        problems.append(f"duration is {vo.get('duration')!r}, want PT30S")
+    if vo.get("duration") != "PT60S":
+        problems.append(f"duration is {vo.get('duration')!r}, want PT60S")
+    try:
+        cues = vtt_cues()
+        want_t = norm_ws(" ".join(strip_tags(" ".join(c["text"])) for c in cues))
+        if norm_ws(vo.get("transcript") or "") != want_t:
+            problems.append("VideoObject.transcript differs from VTT cue text")
+    except Exception as e:
+        problems.append(f"transcript check: {e}")
     urls = []
     for n in nodes:
         walk_urls(n, urls)
@@ -162,9 +169,9 @@ def c4():
     if str(a.get("sample_rate")) != "48000":
         problems.append(f"sample_rate {a.get('sample_rate')}")
     vd, ad = _f(v.get("duration")), _f(a.get("duration"))
-    if not (29.5 <= vd <= 30.5):
+    if not (59.07 <= vd <= 60.07):
         problems.append(f"video duration {vd}")
-    if not (29.5 <= ad <= 30.5):
+    if not (59.07 <= ad <= 60.07):
         problems.append(f"audio duration {ad}")
     if not (abs(vd - ad) <= 0.1):
         problems.append(f"video/audio duration differ by {abs(vd - ad):.3f}")
@@ -196,8 +203,8 @@ def c6():
 # ---------------------------------------------------------------- C7
 def c7():
     limits = {
-        "assets/3x-in-30s.mp4": 3145728,
-        "assets/3x-in-30s-poster.jpg": 61440,
+        "assets/3x-explained.mp4": 3145728,
+        "assets/3x-explained-poster.jpg": 61440,
         "assets/og-image.png": 307200,
     }
     sizes, problems = {}, []
@@ -209,7 +216,7 @@ def c7():
     for p, lim in limits.items():
         if p in sizes and sizes[p] > lim:
             problems.append(f"{p} {sizes[p]} > {lim}")
-    combo_paths = ["index.html", "assets/deck.js", "assets/favicon.svg", "assets/3x-in-30s-poster.jpg"]
+    combo_paths = ["index.html", "assets/deck.js", "assets/favicon.svg", "assets/3x-explained-poster.jpg"]
     if all(p in sizes for p in combo_paths[:3]) and os.path.exists(combo_paths[3]):
         total = sum(os.path.getsize(p) for p in combo_paths)
         if total > 122880:
@@ -227,7 +234,7 @@ def c8():
     want = {
         "assets/og-image.png": (1200, 630),
         "assets/apple-touch-icon.png": (180, 180),
-        "assets/3x-in-30s-poster.jpg": (1280, 720),
+        "assets/3x-explained-poster.jpg": (1280, 720),
     }
     problems = []
     for path, (w, h) in want.items():
@@ -286,10 +293,10 @@ class ElementText(html.parser.HTMLParser):
             self.parts.append(data)
 
 
-def c9():
+def vtt_cues():
     raw = read(VTT).lstrip("\ufeff")
     if not raw.startswith("WEBVTT"):
-        return False, "VTT does not start with WEBVTT"
+        raise ValueError("VTT does not start with WEBVTT")
     cues, cur = [], None
     for line in raw.replace("\r\n", "\n").split("\n"):
         m = TS.search(line)
@@ -302,14 +309,33 @@ def c9():
             else:
                 cur["text"].append(line)
     if not cues:
-        return False, "no cues in VTT"
+        raise ValueError("no cues in VTT")
+    return cues
+
+
+def video_duration():
+    p = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", MP4])
+    return _f(p.stdout.strip())
+
+
+def c9():
+    try:
+        cues = vtt_cues()
+    except ValueError as e:
+        return False, str(e)
     problems = []
-    first_end = cues[0]["end"]
     last_end = max(c["end"] for c in cues)
-    if first_end > 3.000:
-        problems.append(f"first cue ends {first_end:.3f} > 3.000")
-    if last_end > 30.000:
-        problems.append(f"last cue ends {last_end:.3f} > 30.000")
+    dur = video_duration()
+    if last_end > dur:
+        problems.append(f"last cue ends {last_end:.3f} > video {dur:.3f}")
+    prev_end = 0.0
+    for i, c in enumerate(cues):
+        if c["end"] <= c["start"]:
+            problems.append(f"cue {i} end <= start")
+        if c["start"] < prev_end - 1e-6:
+            problems.append(f"cue {i} starts {c['start']:.3f} before previous end {prev_end:.3f}")
+        prev_end = c["end"]
     vtt_text = norm_ws(" ".join(strip_tags(" ".join(c["text"])) for c in cues))
     et = ElementText("video-transcript")
     et.feed(read(PAGE))
@@ -322,28 +348,9 @@ def c9():
                  min(len(vtt_text), len(page_text)))
         problems.append(f"transcript differs at char {i}: VTT ...{vtt_text[i:i+40]!r} "
                         f"vs page ...{page_text[i:i+40]!r}")
-    detail = (f"{len(cues)} cues; first ends {first_end:.3f}; last ends {last_end:.3f}; "
+    detail = (f"{len(cues)} cues, monotonic; last ends {last_end:.3f} (video {dur:.3f}); "
               f"text {'matches' if vtt_text == page_text else 'MISMATCH'}")
     return not problems, detail + ("; " + "; ".join(problems) if problems else "")
-
-
-# ---------------------------------------------------------------- C10
-def c10():
-    wav = "work/video-build/slot0-trim.wav"
-    if not os.path.exists(wav):
-        return False, f"{wav} missing"
-    p = run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-             "-of", "csv=p=0", wav])
-    dur = _f(p.stdout.strip())
-    p2 = run(["ffmpeg", "-hide_banner", "-nostats", "-ss", "2.90", "-t", "0.10",
-              "-i", MP4, "-af", "volumedetect", "-f", "null", "-"])
-    m = re.search(r"max_volume:\s*(-?[\d.]+)\s*dB", p2.stderr)
-    if not m:
-        return False, "volumedetect gave no max_volume"
-    mv = float(m.group(1))
-    ok = dur <= 2.95 and mv <= -40
-    return ok, (f"slot0-trim duration {dur:.3f}s (want <= 2.95); "
-                f"max_volume 2.90-3.00s {mv} dB (want <= -40)")
 
 
 # ---------------------------------------------------------------- C12
@@ -665,7 +672,7 @@ def c16():
 
 
 CHECKS = [(1, c1), (2, c2), (3, c3), (4, c4), (5, c5), (6, c6), (7, c7), (8, c8),
-          (9, c9), (10, c10), (12, c12), (13, c13), (14, c14), (15, c15), (16, c16)]
+          (9, c9), (12, c12), (13, c13), (14, c14), (15, c15), (16, c16)]
 
 
 def main():

@@ -1,6 +1,6 @@
 # 3X explained
 
-An unofficial, plain-language explainer of Kent Beck's 3X (Explore, Expand, Extract), with a 30-second video and guidance on how big experiments should be.
+An unofficial, plain-language explainer of Kent Beck's 3X (Explore, Expand, Extract), with a 1-minute video and guidance on how big experiments should be.
 
 Static site served with GitHub Pages: https://alfredwesterveld.github.io/3x/
 
@@ -27,7 +27,7 @@ On touch screens swipe left/right. Open `?present#coin-flip` to start presenting
 bun install              # dev dependencies (7-day minimumReleaseAge, see bunfig.toml)
 bun test                 # deck.js behaviour and page structure (happy-dom)
 bash tools/checks.sh     # html-validate, links, JSON-LD, video, sizes, stats, contrast
-bash tools/video/build.sh  # rebuild the 30-second video, poster and og-image
+bash tools/video/build.sh  # rebuild the 1-minute video (ElevenLabs narration + Manim), VTT, poster and og-image
 ```
 
 Plain HTML, CSS and JS: no build step. `index.html` holds the CSS; `assets/deck.js` is the only script.

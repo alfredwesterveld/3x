@@ -1,0 +1,12 @@
+Move fast... or be careful?
+Teams argue about this all the time. And annoyingly, they're both right.
+Every product moves through three phases. Explore. Expand. Extract.
+At the start, nobody knows if there's anything here. So you make lots of small, cheap bets.
+Most of them fail. And that's fine.
+Then one takes off.
+And everything starts breaking. Servers. Support. Process.
+Forget pretty. Find the next bottleneck and fix it, fast, before it stops the growth.
+Eventually, the climb levels off.
+Now careful finally pays. Small improvements add up, and the product has to run well for years.
+So the careful one was right... up here. And the fast one was right... down there.
+Next time your team argues about process, ask one thing first. Which phase are we in?

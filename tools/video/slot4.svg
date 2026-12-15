@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="Avenir Next">
-<rect width="1280" height="720" fill="#fbfaf7"/>
-<rect x="340" y="70" width="200" height="12" rx="6" fill="#2f7d6d"/><rect x="540" y="70" width="200" height="12" rx="6" fill="#c0692b"/><rect x="740" y="70" width="200" height="12" rx="6" fill="#3d5a99"/>
-<g text-anchor="middle" font-size="80" font-weight="700" fill="#1d1c1a"><text x="640" y="230">Which phase</text><text x="640" y="315">are we in?</text></g>
-<text x="640" y="430" text-anchor="middle" font-size="48" font-weight="600" fill="#1d1c1a">alfredwesterveld.github.io/3x</text>
-<rect x="310" y="448" width="660" height="4" fill="#3d5a99"/>
-<text x="640" y="520" text-anchor="middle" font-size="30" font-weight="500" fill="#5f5c55">Unofficial explainer</text>
-</svg>

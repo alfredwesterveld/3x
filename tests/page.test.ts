@@ -64,7 +64,7 @@ describe("real index.html structure", () => {
     expect(v.querySelector('track[kind="captions"][default]')).not.toBeNull();
   });
   test("transcript equals the VTT cue text", () => {
-    const vtt = readFileSync(new URL("../assets/3x-in-30s.en.vtt", import.meta.url), "utf8");
+    const vtt = readFileSync(new URL("../assets/3x-explained.en.vtt", import.meta.url), "utf8");
     const cues = vtt.split(/\n\n+/).filter((b) => b.includes("-->")).map((b) => b.split("\n").slice(1).join(" "));
     const t = doc.getElementById("video-transcript")!.textContent!.replace(/\s+/g, " ").trim();
     expect(t).toBe(cues.join(" ").replace(/\s+/g, " ").trim());
