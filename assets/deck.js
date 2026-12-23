@@ -299,6 +299,15 @@
 
     var h = win.location.hash.slice(1), target = h && doc.getElementById(h), sl = target && target.closest('.slide');
     if (/[?&]present(=|&|$)/.test(win.location.search)) enter(Math.max(0, slides.indexOf(sl)));
+
+    // Start once on a normal visit. Keep native controls available if autoplay is blocked.
+    var video = doc.querySelector('#intro video');
+    var connection = win.navigator.connection;
+    if (video && !presenting && (!h || h === 'intro') && !reduced() && !(connection && connection.saveData)) {
+      video.muted = true;
+      var playback = video.play();
+      if (playback) playback.catch(function () {});
+    }
     return api;
   }
 

@@ -368,6 +368,33 @@ describe("focus and video", () => {
     key("ArrowRight");
     expect(paused).toBe(1);
   });
+
+  for (const [scenario, suffix, reduced, saveData, expected] of [
+    ["normal visit", "", false, false, 1],
+    ["intro link", "#intro", false, false, 1],
+    ["presentation", "?present", false, false, 0],
+    ["deep link", "#idea", false, false, 0],
+    ["reduced motion", "", true, false, 0],
+    ["data saver", "", false, true, 0],
+  ] as const) {
+    test(`muted intro playback on ${scenario}`, () => {
+      mountDeck();
+      setURL(BASE_URL + suffix);
+      mockMatchMedia({ "(prefers-reduced-motion: reduce)": reduced });
+      const previous = Object.getOwnPropertyDescriptor(window.navigator, "connection");
+      Object.defineProperty(window.navigator, "connection", { configurable: true, value: { saveData } });
+      try {
+        const video = document.querySelector("video")!;
+        const play = spyOn(video, "play").mockImplementation(async () => {});
+        init();
+        expect(play).toHaveBeenCalledTimes(expected);
+        if (expected) expect(video.muted).toBe(true);
+      } finally {
+        if (previous) Object.defineProperty(window.navigator, "connection", previous);
+        else delete (window.navigator as any).connection;
+      }
+    });
+  }
 });
 
 describe("swipe", () => {

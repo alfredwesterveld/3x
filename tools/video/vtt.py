@@ -26,6 +26,8 @@ for k in range(len(cues) - 1):
     cues[k][1] = min(cues[k][1], cues[k + 1][0])
 out = ["WEBVTT", ""]
 for s, e, txt in cues:
-    out += [f"{ts(s)} --> {ts(e)}", txt, ""]
+    # Keep the opening captions clear of the seesaw and mobile playback controls.
+    position = " line:12%" if s < 7.5 else ""
+    out += [f"{ts(s)} --> {ts(e)}{position}", txt, ""]
 Path(sys.argv[1]).write_text("\n".join(out))
 print(len(cues), "cues")

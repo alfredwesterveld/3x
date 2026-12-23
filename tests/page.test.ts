@@ -58,7 +58,7 @@ describe("real index.html structure", () => {
   test("one h1; video has captions track and poster", () => {
     expect(doc.querySelectorAll("h1").length).toBe(1);
     const v = doc.querySelector("video")!;
-    expect(v.hasAttribute("controls") && v.hasAttribute("playsinline")).toBe(true);
+    expect(v.hasAttribute("muted") && v.hasAttribute("controls") && v.hasAttribute("playsinline")).toBe(true);
     expect(v.hasAttribute("autoplay")).toBe(false);
     expect(v.getAttribute("preload")).toBe("metadata");
     expect(v.querySelector('track[kind="captions"][default]')).not.toBeNull();
